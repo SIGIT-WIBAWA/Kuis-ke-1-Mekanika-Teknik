@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Dasar Mekanika Teknik: Statika</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        #quiz-container {
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .identity-card {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 4px solid #2c3e50;
+        }
+        .identity-card h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .question-card {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+        }
+        label {
+            cursor: pointer;
+            display: flex;
+            align-items: baseline;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+        .btn-submit:hover {
+            background-color: #2980b9;
+        }
+        .btn-save-pdf {
+            display: none; /* Muncul setelah koreksi */
+            width: 100%;
+            padding: 15px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 15px;
+        }
+        .btn-save-pdf:hover {
+            background-color: #c0392b;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-size: 0.95em;
+        }
+        .status {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed currentColor;
+        }
+        .correct { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .incorrect { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        #result-container {
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            display: none;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .result-header {
+            text-align: left;
+            font-size: 0.85em;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .result-score {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        /* Pengaturan cetak PDF agar tidak terpotong */
+        @media print {
+            .btn-submit, .btn-save-pdf { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Kuis Dasar Mekanika Teknik: Statika</h1>
+    <p style="text-align: center;">Lengkapi identitas dan jawablah pertanyaan berdasarkan prinsip Statika[cite: 1].</p>
+
+    <form id="quizForm">
+        <div class="identity-card">
+            <h2>Data Mahasiswa</h2>
+            <div class="form-group">
+                <label>Nama Lengkap:</label>
+                <input type="text" id="namaLengkap" required>
+            </div>
+            <div class="form-group">
+                <label>NIM:</label>
+                <input type="text" id="nimMhs" required>
+            </div>
+            <div class="form-group">
+                <label>Kelas:</label>
+                <input type="text" id="kelasMhs" required>
+            </div>
+            <div class="form-group">
+                <label>Tanggal:</label>
+                <input type="date" id="tanggalKuis" required>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-title">1. Pada disiplin Ilmu Mekanika, mata kuliah ini berfokus eksklusif pada analisis benda yang dianggap... [cite: 24]</div>
+            <ul class="options">
+                <li><label><input type="radio" name="q1" value="A"> Tegar (Rigid Body) [cite: 21]</label></li>
+                <li><label><input type="radio" name="q1" value="B"> Terdeformasi [cite: 22]</label></li>
+                <li><label><input type="radio" name="q1" value="C"> Fluida [cite: 25]</label></li>
+            </ul>
+            <div class="feedback" id="feedback1">
+                <div class="status"></div>
+                <div class="explanation"><b>Jawaban: A.</b> Fokus Statika dalam rekayasa adalah pada Benda Tegar di mana posisi antar partikel tidak berubah[cite: 21, 64].</div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-title">2. Manakah yang merupakan empat besaran dasar yang digunakan dalam Mekanika Teknik? [cite: 39]</div>
+            <ul class="options">
+                <li><label><input type="radio" name="q2" value="A"> Panjang, Waktu, Massa, Gaya [cite: 46, 47, 48]</label></li>
+                <li><label><input type="radio" name="q2" value="B"> Kecepatan, Percepatan, Energi, Suhu</label></li>
+                <li><label><input type="radio" name="q2" value="C"> Momen, Tegangan, Regangan, Volume</label></li>
+            </ul>
+            <div class="feedback" id="feedback2">
+                <div class="status"></div>
+                <div class="explanation"><b>Jawaban: A.</b> Semua besaran kompleks seperti Momen atau Tegangan adalah turunan dari Panjang, Waktu, Massa, dan Gaya[cite: 50].</div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-title">3. Sebuah benda dikatakan berada dalam kondisi kesetimbangan statis (Equilibrium) apabila... [cite: 31, 79]</div>
+            <ul class="options">
+                <li><label><input type="radio" name="q3" value="A"> &Sigma;F = 0 (Resultan gaya nol) [cite: 30, 78]</label></li>
+                <li><label><input type="radio" name="q3" value="B"> &Sigma;F &ne; 0 [cite: 34]</label></li>
+                <li><label><input type="radio" name="q3" value="C"> Benda bergerak dipercepat [cite: 33]</label></li>
+            </ul>
+            <div class="feedback" id="feedback3">
+                <div class="status"></div>
+                <div class="explanation"><b>Jawaban: A.</b> Sesuai Hukum Newton I, benda tetap diam atau bergerak konstan jika resultan gaya nol[cite: 76, 77].</div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-title">4. Idealisasi yang mengasumsikan massa benda ada namun ukuran fisiknya diabaikan (direduksi jadi titik) disebut... [cite: 58, 59]</div>
+            <ul class="options">
+                <li><label><input type="radio" name="q4" value="A"> Partikel [cite: 58]</label></li>
+                <li><label><input type="radio" name="q4" value="B"> Benda Tegar [cite: 63]</label></li>
+                <li><label><input type="radio" name="q4" value="C"> Gaya Terpusat [cite: 71]</label></li>
+            </ul>
+            <div class="feedback" id="feedback4">
+                <div class="status"></div>
+                <div class="explanation"><b>Jawaban: A.</b> Contohnya adalah pergerakan bumi pada orbit atau titik katrol pada kapal[cite: 60, 61].</div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-title">5. Mengapa konversi satuan harus dilakukan secara detil melalui proses eliminasi dimensi dalam rekayasa? [cite: 82]</div>
+            <ul class="options">
+                <li><label><input type="radio" name="q5" value="A"> Untuk mencegah kesalahan fatal dalam desain struktur [cite: 82]</label></li>
+                <li><label><input type="radio" name="q5" value="B"> Hanya untuk memudahkan penggunaan kalkulator</label></li>
+                <li><label><input type="radio" name="q5" value="C"> Agar laporan terlihat lebih panjang</label></li>
+            </ul>
+            <div class="feedback" id="feedback5">
+                <div class="status"></div>
+                <div class="explanation"><b>Jawaban: A.</b> Presisi matematis sangat penting agar struktur aman dan tidak gagal seperti pada kasus patahnya konstruksi tanker[cite: 7, 81].</div>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="koreksiKuis()">Cek Skor Saya</button>
+    </form>
+
+    <div id="result-container"></div>
+    <button type="button" class="btn-save-pdf" id="btn-pdf" onclick="simpanHasilPDF()">Simpan Seluruh Kuis sebagai PDF</button>
+</div>
+
+<script>
+    let userData = {};
+
+    function koreksiKuis() {
+        const answers = { q1: "A", q2: "A", q3: "A", q4: "A", q5: "A" };
+        let score = 0;
+        let total = 5;
+
+        userData = {
+            nama: document.getElementById("namaLengkap").value || "-",
+            nim: document.getElementById("nimMhs").value || "-",
+            kelas: document.getElementById("kelasMhs").value || "-",
+            tanggal: document.getElementById("tanggalKuis").value || "-"
+        };
+
+        if(userData.nama === "-" || userData.nim === "-") {
+            alert("Harap isi Nama dan NIM terlebih dahulu!");
+            return;
+        }
+
+        for (let i = 1; i <= total; i++) {
+            let qName = "q" + i;
+            let selected = document.querySelector(`input[name="${qName}"]:checked`);
+            let fDiv = document.getElementById("feedback" + i);
+            let sDiv = fDiv.querySelector(".status");
+            fDiv.style.display = "block";
+
+            if (selected && selected.value === answers[qName]) {
+                score += 20;
+                fDiv.className = "feedback correct";
+                sDiv.innerHTML = "Status: Benar ✔️";
+            } else {
+                fDiv.className = "feedback incorrect";
+                sDiv.innerHTML = "Status: Salah/Belum Dijawab ❌";
+            }
+        }
+
+        let resContainer = document.getElementById("result-container");
+        resContainer.style.display = "block";
+        resContainer.innerHTML = `
+            <div class="result-header">
+                <b>Peserta:</b> ${userData.nama} (${userData.nim}) | <b>Kelas:</b> ${userData.kelas} | <b>Tanggal:</b> ${userData.tanggal}
+            </div>
+            <div class="result-score">Skor Akhir: ${score} / 100</div>
+        `;
+        
+        document.getElementById("btn-pdf").style.display = "block";
+        resContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function simpanHasilPDF() {
+        const element = document.getElementById('quiz-container');
+        const opt = {
+            margin:       10,
+            filename:     `Hasil_Kuis_Statika_${userData.nim}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Menghasilkan PDF
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+</body>
+</html>
